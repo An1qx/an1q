@@ -13,7 +13,6 @@ const geoCache = {};
 
 async function getGeo(ip) {
   if (geoCache[ip]) return geoCache[ip];
-  // skip private/local IPs
   if (!ip || ip === "unknown" || ip.startsWith("127.") || ip.startsWith("::") || ip === "localhost") {
     return { city: "localhost", country: "local", flag: "🖥️" };
   }
@@ -43,7 +42,9 @@ app.use(
     cookie: { maxAge: 1000 * 60 * 60 * 8 },
   })
 );
-app.use(express.static(path.join(__dirname, "public")));
+
+// FIXED: serve static assets from root since HTML files are here
+app.use(express.static(path.join(__dirname)));
 
 app.use(async (req, res, next) => {
   const skip = ["/favicon.ico", "/visitor-log", "/login", "/logout", "/terms", "/accept-terms", "/decline-terms"];
@@ -76,7 +77,6 @@ app.use(async (req, res, next) => {
     else if (/Android/i.test(ua)) os = "Android";
     else if (/iPhone|iPad/i.test(ua)) os = "iOS";
 
-    // geo lookup async — don't block the request
     const entry = {
       ip,
       device,
@@ -92,7 +92,6 @@ app.use(async (req, res, next) => {
     visitors.unshift(entry);
     if (visitors.length > 500) visitors.pop();
 
-    // resolve geo in background
     getGeo(ip).then(geo => {
       entry.city = geo.city;
       entry.country = geo.country;
@@ -104,12 +103,12 @@ app.use(async (req, res, next) => {
 
 app.get("/", (req, res) => {
   if (req.session.authenticated) return res.redirect("/dashboard");
-  if (!req.session.acceptedTerms) return res.sendFile(path.join(__dirname, "public", "terms-gate.html"));
-  res.sendFile(path.join(__dirname, "public", "login.html"));
+  if (!req.session.acceptedTerms) return res.sendFile(path.join(__dirname, "terms-gate.html"));
+  res.sendFile(path.join(__dirname, "login.html"));
 });
 
 app.get("/terms", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "terms.html"));
+  res.sendFile(path.join(__dirname, "terms.html"));
 });
 
 app.post("/accept-terms", (req, res) => {
@@ -134,13 +133,15 @@ app.post("/login", (req, res) => {
 });
 
 app.post("/logout", (req, res) => {
-  req.session.destroy();
-  res.redirect("/");
+  // FIXED: added callback to prevent memory leaks / crashes
+  req.session.destroy(() => {
+    res.redirect("/");
+  });
 });
 
 app.get("/dashboard", (req, res) => {
   if (!req.session.authenticated) return res.redirect("/");
-  res.sendFile(path.join(__dirname, "public", "dashboard.html"));
+  res.sendFile(path.join(__dirname, "dashboard.html"));
 });
 
 app.get("/visitor-log", (req, res) => {
