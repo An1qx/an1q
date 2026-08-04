@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>login</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #0a0a0f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      color: #e0e0e0;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 360px;
+      padding: 48px 40px;
+      background: #111118;
+      border: 1px solid #1e1e2e;
+      border-radius: 4px;
+    }
+
+    .glow {
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(120,80,255,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .logo {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #7850ff;
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 300;
+      color: #f0f0f0;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      font-size: 11px;
+      color: #444;
+      margin-bottom: 36px;
+      letter-spacing: 0.05em;
+    }
+
+    label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      background: #0d0d14;
+      border: 1px solid #1e1e2e;
+      border-radius: 3px;
+      padding: 12px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #e0e0e0;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #7850ff;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      background: #7850ff;
+      border: none;
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 4px;
+    }
+
+    button:hover { background: #6640ee; }
+    button:active { transform: scale(0.98); }
+
+    .error {
+      font-size: 11px;
+      color: #ff4466;
+      margin-top: 14px;
+      min-height: 16px;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="card">
+    <div class="glow"></div>
+    <div class="logo">An1qx // panel</div>
+    <h1>sign in</h1>
+    <p class="sub">restricted access</p>
+    <label for="username">username</label>
+    <input type="text" id="username" autocomplete="off" spellcheck="false" />
+    <label for="password">password</label>
+    <input type="password" id="password" />
+    <button onclick="login()">enter</button>
+    <div class="error" id="err"></div>
+  </div>
+
+  <script>
+    async function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const err = document.getElementById("err");
+      err.textContent = "";
+
+      const res = await fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        window.location.href = "/dashboard";
+      } else {
+        err.textContent = "// wrong credentials";
+      }
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Enter") login();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>An1qx // terms of service</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #0a0a0f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      color: #e0e0e0;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: #111118;
+      border: 1px solid #1e1e2e;
+      border-radius: 4px;
+      padding: 48px 40px;
+    }
+
+    .logo {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #7850ff;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 300;
+      color: #f0f0f0;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      font-size: 11px;
+      color: #444;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .sub a {
+      color: #7850ff;
+      text-decoration: none;
+    }
+
+    .sub a:hover { text-decoration: underline; }
+
+    .btns {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-accept {
+      flex: 1;
+      padding: 13px;
+      background: #7850ff;
+      border: none;
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-accept:hover { background: #6640ee; }
+
+    .btn-decline {
+      flex: 1;
+      padding: 13px;
+      background: none;
+      border: 1px solid #1e1e2e;
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #555;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .btn-decline:hover { color: #ff4466; border-color: #ff4466; }
+
+    .declined-msg {
+      display: none;
+      margin-top: 20px;
+      font-size: 11px;
+      color: #ff4466;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">An1qx // panel</div>
+    <h1>before you continue</h1>
+    <p class="sub">
+      this service requires you to agree to our
+      <a href="/terms" target="_blank">terms of service</a>
+      before proceeding.<br><br>
+      by clicking <strong style="color:#f0f0f0">i accept</strong>, you acknowledge that we collect
+      technical data including your IP address, device information, browser type, operating system,
+      and approximate location for security and analytics purposes.
+      <br><br>
+      read the full <a href="/terms" target="_blank">terms of service →</a>
+    </p>
+    <div class="btns">
+      <button class="btn-accept" onclick="accept()">i accept</button>
+      <button class="btn-decline" onclick="decline()">decline</button>
+    </div>
+    <div class="declined-msg" id="declined">
+      // access denied — you must accept the terms of service to use this service.
+    </div>
+  </div>
+
+  <script>
+    async function accept() {
+      await fetch("/accept-terms", { method: "POST" });
+      window.location.href = "/";
+    }
+
+    async function decline() {
+      await fetch("/decline-terms", { method: "POST" });
+      document.getElementById("declined").style.display = "block";
+      document.querySelector(".btns").style.opacity = "0.3";
+      document.querySelector(".btns").style.pointerEvents = "none";
+    }
+  </script>
+</body>
+</html>

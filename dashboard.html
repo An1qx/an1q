@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>An1qx // dashboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body { min-height: 100vh; background: #0a0a0f; font-family: 'JetBrains Mono', monospace; color: #e0e0e0; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 32px; border-bottom: 1px solid #1e1e2e; background: #0d0d14;
+    }
+    .logo { font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: #7850ff; }
+    .logout-btn {
+      background: none; border: 1px solid #1e1e2e; border-radius: 3px; color: #555;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em;
+      text-transform: uppercase; padding: 6px 14px; cursor: pointer; transition: color 0.2s, border-color 0.2s;
+    }
+    .logout-btn:hover { color: #ff4466; border-color: #ff4466; }
+
+    .main { padding: 40px 32px; max-width: 1200px; }
+    .greeting { font-size: 22px; font-weight: 300; color: #f0f0f0; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .greeting span { color: #7850ff; }
+    .tagline { font-size: 11px; color: #333; letter-spacing: 0.1em; margin-bottom: 40px; }
+    .pulse { display: inline-block; width: 6px; height: 6px; background: #7850ff; border-radius: 50%; margin-right: 8px; animation: pulse 1.6s infinite; vertical-align: middle; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 40px; }
+    .stat-card { background: #111118; border: 1px solid #1e1e2e; border-radius: 4px; padding: 24px; }
+    .stat-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: #444; margin-bottom: 12px; }
+    .stat-value { font-size: 26px; font-weight: 600; color: #f0f0f0; }
+    .stat-sub { font-size: 10px; color: #333; margin-top: 6px; }
+    .accent { color: #7850ff; }
+
+    .section-title { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #444; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #1a1a24; }
+
+    .table-wrap { overflow-x: auto; }
+    .visitor-table { width: 100%; border-collapse: collapse; min-width: 800px; }
+    .visitor-table th { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: #444; text-align: left; padding: 10px 14px; border-bottom: 1px solid #1a1a24; white-space: nowrap; }
+    .visitor-table td { font-size: 11px; color: #888; padding: 12px 14px; border-bottom: 1px solid #111; white-space: nowrap; }
+    .visitor-table tr:hover td { background: #0f0f18; color: #c0c0c0; }
+
+    .badge { display: inline-block; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 8px; border-radius: 2px; }
+    .badge-accepted { background: rgba(120,80,255,0.15); color: #7850ff; }
+    .badge-unknown { background: rgba(80,80,80,0.1); color: #333; }
+
+    .flag { width: 16px; height: 12px; margin-right: 6px; vertical-align: middle; border-radius: 1px; }
+    .resolving { color: #333; font-style: italic; }
+    .empty { font-size: 11px; color: #333; padding: 32px 14px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">An1qx // panel</div>
+    <button class="logout-btn" onclick="logout()">sign out</button>
+  </div>
+
+  <div class="main">
+    <div class="greeting">welcome back, <span>An1qx</span></div>
+    <div class="tagline"><span class="pulse"></span>session active</div>
+
+    <div class="grid">
+      <div class="stat-card">
+        <div class="stat-label">total visitors</div>
+        <div class="stat-value accent" id="total">—</div>
+        <div class="stat-sub">all time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">accepted terms</div>
+        <div class="stat-value" id="accepted">—</div>
+        <div class="stat-sub">consented</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">unique countries</div>
+        <div class="stat-value accent" id="countries">—</div>
+        <div class="stat-sub">distinct locations</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">session time</div>
+        <div class="stat-value" id="session-time">0:00</div>
+        <div class="stat-sub">this session</div>
+      </div>
+    </div>
+
+    <div class="section-title">visitor log</div>
+    <div class="table-wrap">
+      <table class="visitor-table">
+        <thead>
+          <tr>
+            <th>time</th>
+            <th>ip address</th>
+            <th>location</th>
+            <th>city</th>
+            <th>device</th>
+            <th>os</th>
+            <th>browser</th>
+            <th>terms</th>
+          </tr>
+        </thead>
+        <tbody id="log-body">
+          <tr><td colspan="8" class="empty">loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const start = Date.now();
+    setInterval(() => {
+      const e = Math.floor((Date.now() - start) / 1000);
+      const m = Math.floor(e / 60), s = e % 60;
+      document.getElementById("session-time").textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    }, 1000);
+
+    async function loadVisitors() {
+      const res = await fetch("/visitor-log");
+      const data = await res.json();
+
+      document.getElementById("total").textContent = data.length;
+      document.getElementById("accepted").textContent = data.filter(v => v.accepted).length;
+      const uniqueCountries = new Set(data.map(v => v.country).filter(c => c && c !== "unknown" && c !== "resolving..."));
+      document.getElementById("countries").textContent = uniqueCountries.size || "—";
+
+      const tbody = document.getElementById("log-body");
+      if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty">no visitors yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map(v => {
+        const t = new Date(v.time).toLocaleString();
+        const badge = v.accepted
+          ? '<span class="badge badge-accepted">accepted</span>'
+          : '<span class="badge badge-unknown">—</span>';
+        const isResolving = v.country === "resolving...";
+        const flagHtml = v.countryCode && !isResolving
+          ? `<img class="flag" src="https://flagcdn.com/16x12/${v.countryCode.toLowerCase()}.png" alt="${v.countryCode}"/>`
+          : "";
+        const locationHtml = isResolving
+          ? `<span class="resolving">resolving...</span>`
+          : `${flagHtml}${v.country || "unknown"}`;
+
+        return `<tr>
+          <td>${t}</td>
+          <td>${v.ip}</td>
+          <td>${locationHtml}</td>
+          <td>${isResolving ? '<span class="resolving">...</span>' : (v.city || "—")}</td>
+          <td>${v.device}</td>
+          <td>${v.os}</td>
+          <td>${v.browser}</td>
+          <td>${badge}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    loadVisitors();
+    setInterval(loadVisitors, 8000);
+
+    async function logout() {
+      await fetch("/logout", { method: "POST" });
+      window.location.href = "/";
+    }
+  </script>
+</body>
+</html>
